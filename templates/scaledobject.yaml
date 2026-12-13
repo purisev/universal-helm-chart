@@ -54,6 +54,10 @@ spec:
   advanced:
     {{- toYaml . | nindent 4 }}
   {{- end }}
+  {{- with $wl.keda.fallback }}
+  fallback:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
 {{- end }}
 {{- end }}
 {{- $statefulSetSpecs := $ctx.Values.statefulSets | default dict -}}
@@ -109,6 +113,10 @@ spec:
      them field by field. */ -}}
   {{- with $wl.keda.advanced }}
   advanced:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with $wl.keda.fallback }}
+  fallback:
     {{- toYaml . | nindent 4 }}
   {{- end }}
 {{- end }}

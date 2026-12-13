@@ -2,6 +2,12 @@
 
 What each release adds, changes and fixes. Values-file edits an upgrade may need are in the [migration guide](docs/03-reference/04-migration.md).
 
+## 3.5.0 - unreleased
+
+### Added
+
+- `keda.fallback` goes into the ScaledObject's `spec.fallback` verbatim: the replica count KEDA holds while a trigger's metric source cannot be read. See [KEDA `fallback` pass-through](docs/03-reference/01-values.md#keda-fallback-pass-through).
+
 ## 3.4.0 - 2026-10-25
 
 ### Added
