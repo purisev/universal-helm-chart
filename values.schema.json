@@ -219,6 +219,7 @@
         "cooldownPeriod": {"type": "integer", "minimum": 0},
         "idleReplicaCount": {"type": "integer", "minimum": 0},
         "advanced": {"type": "object"},
+        "fallback": {"type": "object"},
         "triggers": {"type": "array"},
         "http": {"$ref": "#/$defs/kedaHttpShape"},
         "labels": {"type": "object"},

@@ -411,6 +411,29 @@ deployments:
 
 Because nothing here is validated field by field, a typo inside `advanced` reaches the cluster and is rejected by the KEDA CRD rather than by `helm template`. Check the field names against the [ScaledObject spec](https://keda.sh/docs/latest/reference/scaledobject-spec/) for the KEDA version you run.
 
+### KEDA `fallback` pass-through
+
+`keda.fallback` goes into the ScaledObject's `spec.fallback` verbatim, the same way as `advanced`. It says how many replicas to run while a trigger's metric source cannot be read. Without it KEDA passes no metric to the HPA, and the HPA holds the replica count it had, whatever the load does.
+
+```yaml
+deployments:
+  worker:
+    keda:
+      enabled: true
+      maxReplicas: 20
+      triggers:
+        - type: prometheus
+          metadata: {...}
+      fallback:
+        failureThreshold: 3
+        replicas: 6
+        behavior: currentReplicasIfHigher
+```
+
+After `failureThreshold` failed polls in a row, KEDA reports a metric that brings the HPA to `replicas`. `behavior` picks the count instead of always taking `replicas`: the example above keeps the current count when it is higher than 6, so an outage of the metric source never scales a loaded workload down.
+
+KEDA requires `failureThreshold` and `replicas`, and applies no fallback to `cpu` and `memory` triggers. The chart checks that the block is an object and stops there, so the values `behavior` accepts are the ones in the [ScaledObject spec](https://keda.sh/docs/latest/reference/scaledobject-spec/#fallback) for the KEDA version you run.
+
 ### KEDA HTTP add-on (`keda.http`)
 
 `keda.http` scales a Deployment or StatefulSet on HTTP traffic, down to zero, through the [KEDA HTTP add-on](https://keda.sh/http-add-on/latest/) (v0.14.0 or later, which serves `InterceptorRoute`). The add-on runs an interceptor in front of the workload: it counts requests, holds the first one while KEDA starts a pod, and forwards to the pod once it is ready.

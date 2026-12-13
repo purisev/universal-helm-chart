@@ -274,6 +274,63 @@ tests:
           path: spec.advanced.someFutureKedaField
           value: enabled
 
+  # --- keda.fallback ---
+
+  - it: should render the fallback block verbatim
+    values:
+      - fixtures/keda-deployment.yaml
+    set:
+      deployments.worker.keda.fallback.failureThreshold: 3
+      deployments.worker.keda.fallback.replicas: 6
+      deployments.worker.keda.fallback.behavior: currentReplicasIfHigher
+    asserts:
+      - equal:
+          path: spec.fallback
+          value:
+            failureThreshold: 3
+            replicas: 6
+            behavior: currentReplicasIfHigher
+
+  - it: should omit the fallback block when unset
+    values:
+      - fixtures/keda-deployment.yaml
+    asserts:
+      - isNull:
+          path: spec.fallback
+
+  - it: should render the fallback block on a StatefulSet ScaledObject
+    set:
+      image.repository: redis
+      image.tag: alpine
+      statefulSets.cache.enabled: true
+      statefulSets.cache.keda.enabled: true
+      statefulSets.cache.keda.maxReplicas: 6
+      statefulSets.cache.keda.triggers[0].type: cron
+      statefulSets.cache.keda.triggers[0].metadata.timezone: UTC
+      statefulSets.cache.keda.triggers[0].metadata.start: 0 8 * * *
+      statefulSets.cache.keda.triggers[0].metadata.end: 0 20 * * *
+      statefulSets.cache.keda.triggers[0].metadata.desiredReplicas: "4"
+      statefulSets.cache.keda.fallback.failureThreshold: 3
+      statefulSets.cache.keda.fallback.replicas: 4
+    asserts:
+      - equal:
+          path: spec.fallback
+          value:
+            failureThreshold: 3
+            replicas: 4
+
+  - it: should accept fallback fields the chart does not name
+    values:
+      - fixtures/keda-deployment.yaml
+    set:
+      deployments.worker.keda.fallback.failureThreshold: 3
+      deployments.worker.keda.fallback.replicas: 6
+      deployments.worker.keda.fallback.someFutureKedaField: enabled
+    asserts:
+      - equal:
+          path: spec.fallback.someFutureKedaField
+          value: enabled
+
   - it: should scale to zero by default under keda.http
     values:
       - fixtures/keda-http.yaml

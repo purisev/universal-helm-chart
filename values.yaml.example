@@ -827,6 +827,12 @@ deployments:
                 - type: Pods
                   value: 1
                   periodSeconds: 300
+      # Replicas to run while a trigger's metric source cannot be read.
+      # Passed to the ScaledObject verbatim, like advanced.
+      fallback:
+        failureThreshold: 3
+        replicas: 6
+        behavior: currentReplicasIfHigher # never below the current count
 
     resources:
       requests:
